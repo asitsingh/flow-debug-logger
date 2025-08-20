@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<LightningComponentBundle xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>60.0</apiVersion>
+    <isExposed>true</isExposed>
+    <targets>
+        <target>lightning__AppPage</target>
+        <target>lightning__RecordPage</target>
+        <target>lightning__HomePage</target>
+    </targets>
+    <targetConfigs>
+        <targetConfig targets="lightning__AppPage,lightning__HomePage">
+            <property name="compactView" type="Boolean" label="Compact View" default="false" description="Show variables in a more condensed format"/>
+            <property name="showJsonView" type="Boolean" label="Show JSON View" default="false" description="Display raw JSON view option"/>
+            <property name="maxExpandDepth" type="Integer" label="Max Expand Depth" default="2" description="Maximum depth to auto-expand nested objects"/>
+        </targetConfig>
+    </targetConfigs>
+</LightningComponentBundle>

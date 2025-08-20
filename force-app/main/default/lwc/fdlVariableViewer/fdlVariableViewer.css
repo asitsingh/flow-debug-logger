@@ -1,0 +1,351 @@
+/* Container */
+.variable-viewer-container {
+    background-color: #ffffff;
+    border: 1px solid #dddbda;
+    border-radius: 0.25rem;
+    overflow: hidden;
+}
+
+/* Toolbar */
+.toolbar {
+    padding: 0.75rem;
+    background-color: #f8f9fa;
+    border-bottom: 1px solid #dddbda;
+}
+
+.search-input {
+    min-width: 200px;
+}
+
+/* Content Area */
+.content-area {
+    min-height: 200px;
+    max-height: 600px;
+    overflow: auto;
+    padding: 1rem;
+}
+
+.content-area.compact {
+    padding: 0.5rem;
+}
+
+/* No Variables */
+.no-variables {
+    min-height: 150px;
+    color: #706e6b;
+}
+
+/* Tree View */
+.tree-view {
+    font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+    font-size: 0.875rem;
+    line-height: 1.5;
+}
+
+/* JSON View */
+.json-view {
+    background-color: #f8f9fa;
+    border: 1px solid #dddbda;
+    border-radius: 0.25rem;
+    padding: 1rem;
+}
+
+.json-content {
+    margin: 0;
+    font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: #181818;
+    white-space: pre-wrap;
+    word-break: break-word;
+    overflow-x: auto;
+}
+
+/* Variable Tree Node Styles */
+.variable-node {
+    margin-bottom: 0.25rem;
+}
+
+.variable-node-header {
+    display: flex;
+    align-items: center;
+    padding: 0.25rem 0.5rem;
+    border-radius: 0.25rem;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.variable-node-header:hover {
+    background-color: #f3f3f3;
+}
+
+.variable-node-header.highlighted {
+    background-color: #fef3cd;
+    border: 1px solid #fcd34d;
+}
+
+.expand-icon {
+    margin-right: 0.5rem;
+    transition: transform 0.2s ease;
+    color: #706e6b;
+}
+
+.expand-icon.expanded {
+    transform: rotate(90deg);
+}
+
+.variable-name {
+    font-weight: 600;
+    color: #0369a1;
+    margin-right: 0.5rem;
+}
+
+.variable-type {
+    font-size: 0.75rem;
+    color: #706e6b;
+    font-style: italic;
+    margin-right: 0.5rem;
+}
+
+.variable-value {
+    color: #181818;
+    flex: 1;
+}
+
+.variable-value-string {
+    color: #059669;
+}
+
+.variable-value-number {
+    color: #dc2626;
+}
+
+.variable-value-boolean {
+    color: #7c3aed;
+    font-weight: 600;
+}
+
+.variable-value-null {
+    color: #6b7280;
+    font-style: italic;
+}
+
+.variable-value-object {
+    color: #374151;
+}
+
+.variable-children {
+    margin-left: 1.5rem;
+    border-left: 1px dashed #dddbda;
+    padding-left: 0.75rem;
+}
+
+.variable-children.compact {
+    margin-left: 1rem;
+    padding-left: 0.5rem;
+}
+
+/* Object/Array Indicators */
+.collection-indicator {
+    font-size: 0.75rem;
+    color: #706e6b;
+    margin-left: 0.5rem;
+}
+
+.object-brace,
+.array-bracket {
+    color: #6b7280;
+    font-weight: bold;
+}
+
+/* Variable Details Modal */
+.variable-details {
+    font-family: system-ui, -apple-system, sans-serif;
+}
+
+.variable-name {
+    font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+    background-color: #f3f3f3;
+    padding: 0.25rem 0.5rem;
+    border-radius: 0.25rem;
+}
+
+.variable-value pre {
+    background-color: #f8f9fa;
+    border: 1px solid #dddbda;
+    border-radius: 0.25rem;
+    padding: 0.75rem;
+    margin: 0;
+    font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+    font-size: 0.875rem;
+    white-space: pre-wrap;
+    word-break: break-word;
+    max-height: 300px;
+    overflow: auto;
+}
+
+/* Copy Success Toast */
+.copy-success-toast {
+    position: fixed;
+    top: 1rem;
+    right: 1rem;
+    background-color: #027e46;
+    color: white;
+    padding: 0.75rem 1rem;
+    border-radius: 0.25rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    animation: slideInRight 0.3s ease-out;
+    z-index: 9999;
+}
+
+@keyframes slideInRight {
+    from {
+        transform: translateX(100%);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+/* Syntax Highlighting for JSON */
+.json-content .json-key {
+    color: #0969da;
+    font-weight: 600;
+}
+
+.json-content .json-string {
+    color: #059669;
+}
+
+.json-content .json-number {
+    color: #dc2626;
+}
+
+.json-content .json-boolean {
+    color: #7c3aed;
+    font-weight: 600;
+}
+
+.json-content .json-null {
+    color: #6b7280;
+    font-style: italic;
+}
+
+.json-content .json-punctuation {
+    color: #374151;
+}
+
+/* Search Highlighting */
+.search-highlight {
+    background-color: #fef3cd;
+    padding: 0.125rem 0.25rem;
+    border-radius: 0.125rem;
+    font-weight: 600;
+}
+
+/* Compact View Adjustments */
+.compact .variable-node {
+    margin-bottom: 0.125rem;
+}
+
+.compact .variable-node-header {
+    padding: 0.125rem 0.25rem;
+}
+
+.compact .variable-children {
+    margin-left: 0.75rem;
+    padding-left: 0.5rem;
+}
+
+.compact .expand-icon {
+    margin-right: 0.25rem;
+}
+
+/* Responsive Design */
+@media screen and (max-width: 768px) {
+    .toolbar .slds-grid {
+        display: block;
+    }
+    
+    .toolbar .slds-col {
+        margin-bottom: 0.5rem;
+    }
+    
+    .toolbar .slds-col:last-child {
+        margin-bottom: 0;
+    }
+    
+    .search-input {
+        width: 100%;
+        min-width: auto;
+    }
+    
+    .content-area {
+        max-height: 400px;
+    }
+    
+    .variable-children {
+        margin-left: 1rem;
+        padding-left: 0.5rem;
+    }
+    
+    .copy-success-toast {
+        top: auto;
+        bottom: 1rem;
+        left: 1rem;
+        right: 1rem;
+    }
+}
+
+/* Accessibility */
+.variable-node-header:focus {
+    outline: 2px solid #005fb2;
+    outline-offset: 2px;
+}
+
+.variable-node-header[aria-expanded="true"] .expand-icon {
+    transform: rotate(90deg);
+}
+
+/* Loading State */
+.loading-spinner {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 200px;
+}
+
+/* Error State */
+.error-message {
+    color: #c23934;
+    background-color: #fef5f5;
+    border: 1px solid #fecaca;
+    border-radius: 0.25rem;
+    padding: 0.75rem;
+    margin: 0.5rem 0;
+}
+
+/* Empty State */
+.empty-state {
+    text-align: center;
+    padding: 2rem;
+    color: #706e6b;
+}
+
+.empty-state lightning-icon {
+    margin-bottom: 1rem;
+}
+
+/* Button Variants */
+.toolbar lightning-button[variant="brand"] {
+    background-color: #0176d3;
+}
+
+.toolbar lightning-button[variant="neutral"] {
+    background-color: #f3f3f3;
+}

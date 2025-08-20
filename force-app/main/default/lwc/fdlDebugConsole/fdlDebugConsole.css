@@ -1,0 +1,133 @@
+.debug-logs-container {
+    min-height: 400px;
+    max-height: 600px;
+    overflow: auto;
+}
+
+.slds-modal__container {
+    max-width: 90%;
+    width: 1200px;
+}
+
+.filter-section {
+    background-color: #f3f3f3;
+    border-radius: 0.25rem;
+    padding: 1rem;
+    margin-bottom: 1rem;
+}
+
+.status-success {
+    color: #027e46;
+    font-weight: bold;
+}
+
+.status-error {
+    color: #c23934;
+    font-weight: bold;
+}
+
+.status-warning {
+    color: #fe9339;
+    font-weight: bold;
+}
+
+.status-info {
+    color: #0176d3;
+    font-weight: bold;
+}
+
+.execution-time {
+    text-align: right;
+    font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+}
+
+.flow-stage {
+    font-style: italic;
+    color: #706e6b;
+}
+
+.session-id {
+    font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+    font-size: 0.75rem;
+    color: #706e6b;
+}
+
+.real-time-indicator {
+    display: inline-flex;
+    align-items: center;
+    color: #027e46;
+    font-size: 0.75rem;
+    margin-left: 0.5rem;
+}
+
+.real-time-indicator::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    background-color: #027e46;
+    border-radius: 50%;
+    margin-right: 0.25rem;
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0% { opacity: 1; }
+    50% { opacity: 0.5; }
+    100% { opacity: 1; }
+}
+
+.error-message {
+    max-width: 300px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.variables-preview {
+    max-width: 200px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+    font-size: 0.75rem;
+    color: #706e6b;
+}
+
+.timestamp-column {
+    min-width: 150px;
+}
+
+.flow-name-column {
+    min-width: 200px;
+    font-weight: 500;
+}
+
+.stage-column {
+    min-width: 150px;
+}
+
+.status-column {
+    min-width: 100px;
+    text-align: center;
+}
+
+.execution-time-column {
+    min-width: 120px;
+    text-align: right;
+}
+
+.user-column {
+    min-width: 150px;
+}
+
+/* Mobile responsive adjustments */
+@media screen and (max-width: 768px) {
+    .debug-logs-container {
+        max-height: 400px;
+    }
+    
+    .slds-modal__container {
+        max-width: 95%;
+        width: auto;
+    }
+}

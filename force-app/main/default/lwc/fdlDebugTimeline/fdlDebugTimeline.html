@@ -1,0 +1,182 @@
+<template>
+    <lightning-card title="Flow Execution Timeline" icon-name="standard:flow">
+        <div slot="actions">
+            <lightning-button-group>
+                <lightning-button 
+                    label="Refresh" 
+                    icon-name="utility:refresh" 
+                    onclick={handleRefresh}>
+                </lightning-button>
+                <lightning-button 
+                    label="Expand All" 
+                    icon-name="utility:expand_all" 
+                    onclick={handleExpandAll}>
+                </lightning-button>
+                <lightning-button 
+                    label="Collapse All" 
+                    icon-name="utility:collapse_all" 
+                    onclick={handleCollapseAll}>
+                </lightning-button>
+            </lightning-button-group>
+        </div>
+
+        <div class="slds-card__body slds-card__body_inner">
+            <!-- Session Information -->
+            <template if:true={sessionInfo}>
+                <div class="session-info slds-box slds-theme_shade slds-m-bottom_medium">
+                    <div class="slds-grid slds-wrap slds-gutters_small">
+                        <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+                            <dl class="slds-list_horizontal slds-wrap">
+                                <dt class="slds-item_label slds-text-color_weak">Flow Name:</dt>
+                                <dd class="slds-item_detail slds-text-body_regular">{sessionInfo.flowName}</dd>
+                                <dt class="slds-item_label slds-text-color_weak">Session ID:</dt>
+                                <dd class="slds-item_detail session-id">{sessionInfo.sessionId}</dd>
+                            </dl>
+                        </div>
+                        <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+                            <dl class="slds-list_horizontal slds-wrap">
+                                <dt class="slds-item_label slds-text-color_weak">Total Duration:</dt>
+                                <dd class="slds-item_detail execution-time">{sessionInfo.totalDuration}ms</dd>
+                                <dt class="slds-item_label slds-text-color_weak">Steps:</dt>
+                                <dd class="slds-item_detail">{sessionInfo.totalSteps}</dd>
+                                <dt class="slds-item_label slds-text-color_weak">Status:</dt>
+                                <dd class={sessionInfo.statusClass}>{sessionInfo.overallStatus}</dd>
+                            </dl>
+                        </div>
+                    </div>
+                </div>
+            </template>
+
+            <!-- Loading State -->
+            <template if:true={isLoading}>
+                <div class="slds-align_absolute-center slds-p-around_large">
+                    <lightning-spinner alternative-text="Loading timeline..." size="medium"></lightning-spinner>
+                </div>
+            </template>
+
+            <!-- Timeline -->
+            <template if:false={isLoading}>
+                <template if:true={hasTimelineItems}>
+                    <div class="timeline-container">
+                        <template for:each={timelineItems} for:item="item" for:index="index">
+                            <div key={item.id} class={item.containerClass}>
+                                <!-- Timeline Point -->
+                                <div class="timeline-point">
+                                    <div class={item.pointClass}>
+                                        <lightning-icon 
+                                            icon-name={item.iconName} 
+                                            alternative-text={item.status}
+                                            size="x-small"
+                                            class="timeline-icon">
+                                        </lightning-icon>
+                                    </div>
+                                </div>
+
+                                <!-- Timeline Content -->
+                                <div class="timeline-content">
+                                    <div class="timeline-header" onclick={item.toggleExpanded} data-id={item.id}>
+                                        <div class="slds-grid slds-grid_align-spread">
+                                            <div class="slds-col">
+                                                <h3 class="timeline-title">
+                                                    <lightning-icon 
+                                                        icon-name={item.expandIcon} 
+                                                        size="xx-small"
+                                                        class="expand-icon">
+                                                    </lightning-icon>
+                                                    {item.stage}
+                                                </h3>
+                                                <p class="timeline-subtitle">{item.elementType}</p>
+                                            </div>
+                                            <div class="slds-col slds-no-flex">
+                                                <div class="timeline-meta">
+                                                    <div class="timestamp">{item.formattedTimestamp}</div>
+                                                    <template if:true={item.executionTime}>
+                                                        <div class="execution-time">{item.executionTime}ms</div>
+                                                    </template>
+                                                    <template if:true={item.performanceClass}>
+                                                        <div class={item.performanceClass}>{item.performanceLabel}</div>
+                                                    </template>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Expanded Content -->
+                                    <template if:true={item.isExpanded}>
+                                        <div class="timeline-details">
+                                            <!-- Error Message -->
+                                            <template if:true={item.errorMessage}>
+                                                <div class="error-section slds-m-bottom_small">
+                                                    <h4 class="section-title error-title">Error Details</h4>
+                                                    <div class="error-message">{item.errorMessage}</div>
+                                                </div>
+                                            </template>
+
+                                            <!-- Variables -->
+                                            <template if:true={item.hasVariables}>
+                                                <div class="variables-section slds-m-bottom_small">
+                                                    <h4 class="section-title">Variables</h4>
+                                                    <c-fdl-variable-viewer 
+                                                        log-data={item}
+                                                        show-json-view="true"
+                                                        compact-view="true">
+                                                    </c-fdl-variable-viewer>
+                                                </div>
+                                            </template>
+
+                                            <!-- Additional Details -->
+                                            <div class="details-grid slds-grid slds-wrap slds-gutters_small">
+                                                <template if:true={item.recordId}>
+                                                    <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+                                                        <dt class="detail-label">Record ID:</dt>
+                                                        <dd class="detail-value record-id">{item.recordId}</dd>
+                                                    </div>
+                                                </template>
+                                                <template if:true={item.logLevel}>
+                                                    <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+                                                        <dt class="detail-label">Log Level:</dt>
+                                                        <dd class="detail-value">{item.logLevel}</dd>
+                                                    </div>
+                                                </template>
+                                                <template if:true={item.user}>
+                                                    <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+                                                        <dt class="detail-label">User:</dt>
+                                                        <dd class="detail-value">{item.user}</dd>
+                                                    </div>
+                                                </template>
+                                                <template if:true={item.flowVersion}>
+                                                    <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+                                                        <dt class="detail-label">Flow Version:</dt>
+                                                        <dd class="detail-value">{item.flowVersion}</dd>
+                                                    </div>
+                                                </template>
+                                            </div>
+
+                                            <!-- Subflow Indicator -->
+                                            <template if:true={item.isSubflow}>
+                                                <div class="subflow-indicator slds-m-top_small">
+                                                    <lightning-icon icon-name="utility:flow" size="xx-small"></lightning-icon>
+                                                    <span class="subflow-text">Subflow Execution</span>
+                                                </div>
+                                            </template>
+                                        </div>
+                                    </template>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+                </template>
+
+                <template if:false={hasTimelineItems}>
+                    <div class="slds-align_absolute-center slds-p-around_large">
+                        <lightning-icon icon-name="utility:info" alternative-text="No timeline data" size="medium"></lightning-icon>
+                        <p class="slds-m-top_small">No timeline data found for this session.</p>
+                        <template if:true={sessionId}>
+                            <p class="slds-m-top_small slds-text-color_weak">Session ID: {sessionId}</p>
+                        </template>
+                    </div>
+                </template>
+            </template>
+        </div>
+    </lightning-card>
+</template>

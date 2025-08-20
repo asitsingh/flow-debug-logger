@@ -1,0 +1,183 @@
+<template>
+    <lightning-card title="Flow Debug Console" icon-name="standard:flow">
+        <div slot="actions">
+            <lightning-button-group>
+                <lightning-button label="Refresh" icon-name="utility:refresh" onclick={handleRefresh}></lightning-button>
+                <lightning-button label="Export CSV" icon-name="utility:download" onclick={handleExport}></lightning-button>
+                <lightning-button label="Clear Logs" icon-name="utility:clear" onclick={handleClearLogs} variant="destructive"></lightning-button>
+            </lightning-button-group>
+        </div>
+
+        <!-- Filters Section -->
+        <div class="slds-card__body slds-card__body_inner">
+            <div class="slds-grid slds-wrap slds-gutters slds-m-bottom_medium">
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-3">
+                    <lightning-input 
+                        type="search" 
+                        label="Search Logs" 
+                        placeholder="Search by flow name, stage, or error..."
+                        value={searchTerm}
+                        onchange={handleSearchChange}>
+                    </lightning-input>
+                </div>
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-3">
+                    <lightning-combobox
+                        name="flowFilter"
+                        label="Flow Name"
+                        value={selectedFlow}
+                        placeholder="All Flows"
+                        options={flowOptions}
+                        onchange={handleFlowChange}>
+                    </lightning-combobox>
+                </div>
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-3">
+                    <lightning-combobox
+                        name="statusFilter"
+                        label="Status"
+                        value={selectedStatus}
+                        placeholder="All Statuses"
+                        options={statusOptions}
+                        onchange={handleStatusChange}>
+                    </lightning-combobox>
+                </div>
+            </div>
+
+            <!-- Date Range Filters -->
+            <div class="slds-grid slds-wrap slds-gutters slds-m-bottom_medium">
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+                    <lightning-input
+                        type="datetime-local"
+                        label="From Date"
+                        value={fromDate}
+                        onchange={handleFromDateChange}>
+                    </lightning-input>
+                </div>
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+                    <lightning-input
+                        type="datetime-local"
+                        label="To Date"
+                        value={toDate}
+                        onchange={handleToDateChange}>
+                    </lightning-input>
+                </div>
+            </div>
+
+            <!-- Real-time Toggle -->
+            <div class="slds-m-bottom_medium">
+                <lightning-input
+                    type="toggle"
+                    label="Real-time Updates"
+                    checked={realTimeEnabled}
+                    onchange={handleRealTimeToggle}>
+                </lightning-input>
+            </div>
+        </div>
+
+        <!-- Debug Logs Table -->
+        <div class="debug-logs-container">
+            <template if:true={isLoading}>
+                <div class="slds-align_absolute-center slds-p-around_large">
+                    <lightning-spinner alternative-text="Loading logs..." size="medium"></lightning-spinner>
+                </div>
+            </template>
+
+            <template if:false={isLoading}>
+                <template if:true={hasLogs}>
+                    <lightning-datatable
+                        key-field="Id"
+                        data={debugLogs}
+                        columns={columns}
+                        onrowaction={handleRowAction}
+                        hide-checkbox-column="true"
+                        show-row-number-column="true"
+                        sorted-by={sortedBy}
+                        sorted-direction={sortedDirection}
+                        onsort={handleSort}
+                        max-row-selection="200">
+                    </lightning-datatable>
+                </template>
+
+                <template if:false={hasLogs}>
+                    <div class="slds-align_absolute-center slds-p-around_large">
+                        <lightning-icon icon-name="utility:info" alternative-text="No logs" size="medium"></lightning-icon>
+                        <p class="slds-m-top_small">No debug logs found matching your criteria.</p>
+                    </div>
+                </template>
+            </template>
+        </div>
+
+        <!-- Pagination -->
+        <template if:true={showPagination}>
+            <div class="slds-m-top_medium slds-align_absolute-center">
+                <lightning-button-group>
+                    <lightning-button
+                        label="Previous"
+                        icon-name="utility:chevronleft"
+                        onclick={handlePrevious}
+                        disabled={isFirstPage}>
+                    </lightning-button>
+                    <lightning-button
+                        label={currentPageLabel}
+                        disabled="true">
+                    </lightning-button>
+                    <lightning-button
+                        label="Next"
+                        icon-name="utility:chevronright"
+                        icon-position="right"
+                        onclick={handleNext}
+                        disabled={isLastPage}>
+                    </lightning-button>
+                </lightning-button-group>
+            </div>
+        </template>
+    </lightning-card>
+
+    <!-- Modal for Log Details -->
+    <template if:true={showModal}>
+        <section role="dialog" tabindex="-1" aria-modal="true" aria-labelledby="modal-heading" class="slds-modal slds-fade-in-open">
+            <div class="slds-modal__container">
+                <header class="slds-modal__header">
+                    <button class="slds-button slds-button_icon slds-modal__close slds-button_icon-inverse" onclick={closeModal}>
+                        <lightning-icon icon-name="utility:close" alternative-text="close" size="small"></lightning-icon>
+                    </button>
+                    <h2 id="modal-heading" class="slds-modal__title slds-hyphenate">Debug Log Details</h2>
+                </header>
+                <div class="slds-modal__content slds-p-around_medium">
+                    <c-fdl-variable-viewer 
+                        log-data={selectedLog}
+                        if:true={selectedLog}>
+                    </c-fdl-variable-viewer>
+                </div>
+                <footer class="slds-modal__footer">
+                    <lightning-button variant="neutral" label="Close" onclick={closeModal}></lightning-button>
+                </footer>
+            </div>
+        </section>
+        <div class="slds-backdrop slds-backdrop_open"></div>
+    </template>
+
+    <!-- Timeline Modal -->
+    <template if:true={showTimelineModal}>
+        <section role="dialog" tabindex="-1" aria-modal="true" aria-labelledby="timeline-modal-heading" class="slds-modal slds-fade-in-open slds-modal_large">
+            <div class="slds-modal__container">
+                <header class="slds-modal__header">
+                    <button class="slds-button slds-button_icon slds-modal__close slds-button_icon-inverse" onclick={closeTimelineModal}>
+                        <lightning-icon icon-name="utility:close" alternative-text="close" size="small"></lightning-icon>
+                    </button>
+                    <h2 id="timeline-modal-heading" class="slds-modal__title slds-hyphenate">Flow Execution Timeline - {selectedFlowName}</h2>
+                </header>
+                <div class="slds-modal__content slds-p-around_medium">
+                    <c-fdl-debug-timeline 
+                        session-id={selectedSessionId}
+                        show-performance-metrics="true"
+                        auto-expand="true">
+                    </c-fdl-debug-timeline>
+                </div>
+                <footer class="slds-modal__footer">
+                    <lightning-button variant="neutral" label="Close" onclick={closeTimelineModal}></lightning-button>
+                </footer>
+            </div>
+        </section>
+        <div class="slds-backdrop slds-backdrop_open"></div>
+    </template>
+</template>

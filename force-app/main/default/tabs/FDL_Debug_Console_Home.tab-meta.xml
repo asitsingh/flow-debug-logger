@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomTab xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Flow Debug Console Home - Main dashboard for monitoring and debugging flow executions</description>
+    <flexiPage>FDL_Debug_Console_Home</flexiPage>
+    <label>Debug Console</label>
+    <motif>Custom13: Gear</motif>
+</CustomTab>

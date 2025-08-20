@@ -1,0 +1,56 @@
+<template>
+    <div class="variable-node">
+        <!-- Node Header -->
+        <div class={nodeHeaderClass} onclick={handleToggleExpand} onkeydown={handleKeyDown} 
+             tabindex="0" role="button" aria-expanded={nodeData.isExpanded}>
+            
+            <!-- Expand/Collapse Icon -->
+            <template if:true={nodeData.isExpandable}>
+                <lightning-icon 
+                    icon-name={expandIcon} 
+                    size="xx-small" 
+                    class={expandIconClass}>
+                </lightning-icon>
+            </template>
+            <template if:false={nodeData.isExpandable}>
+                <span class="expand-icon-placeholder"></span>
+            </template>
+
+            <!-- Variable Name -->
+            <span class="variable-name" onclick={handleNameClick}>
+                {highlightedName}
+            </span>
+
+            <!-- Variable Type -->
+            <span class="variable-type">({nodeData.type})</span>
+
+            <!-- Variable Value -->
+            <span class={valueClass} onclick={handleValueClick}>
+                {highlightedValue}
+            </span>
+
+            <!-- Collection Indicator -->
+            <template if:true={showCollectionIndicator}>
+                <span class="collection-indicator">
+                    {collectionIndicator}
+                </span>
+            </template>
+        </div>
+
+        <!-- Children Nodes -->
+        <template if:true={showChildren}>
+            <div class={childrenClass}>
+                <template for:each={nodeData.children} for:item="child">
+                    <c-fdl-variable-tree-node
+                        key={child.key}
+                        node-data={child}
+                        search-term={searchTerm}
+                        compact-view={compactView}
+                        max-expand-depth={maxExpandDepth}
+                        onvalueclick={handleChildValueClick}>
+                    </c-fdl-variable-tree-node>
+                </template>
+            </div>
+        </template>
+    </div>
+</template>

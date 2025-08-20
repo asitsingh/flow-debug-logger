@@ -1,0 +1,146 @@
+<template>
+    <div class="variable-viewer-container">
+        <!-- Toolbar -->
+        <div class="toolbar slds-grid slds-grid_align-spread slds-m-bottom_small">
+            <div class="slds-col">
+                <lightning-button-group>
+                    <lightning-button
+                        label="Tree View"
+                        variant={treeViewVariant}
+                        onclick={handleTreeViewClick}>
+                    </lightning-button>
+                    <lightning-button
+                        label="JSON View"
+                        variant={jsonViewVariant}
+                        onclick={handleJsonViewClick}
+                        if:true={showJsonView}>
+                    </lightning-button>
+                </lightning-button-group>
+            </div>
+            <div class="slds-col slds-no-flex">
+                <lightning-button-group>
+                    <lightning-input
+                        type="search"
+                        placeholder="Search variables..."
+                        value={searchTerm}
+                        onchange={handleSearchChange}
+                        class="search-input">
+                    </lightning-input>
+                    <lightning-button
+                        icon-name="utility:expand_all"
+                        alternative-text="Expand All"
+                        title="Expand All"
+                        onclick={handleExpandAll}
+                        if:true={isTreeView}>
+                    </lightning-button>
+                    <lightning-button
+                        icon-name="utility:collapse_all"
+                        alternative-text="Collapse All"
+                        title="Collapse All"
+                        onclick={handleCollapseAll}
+                        if:true={isTreeView}>
+                    </lightning-button>
+                    <lightning-button
+                        icon-name="utility:copy_to_clipboard"
+                        alternative-text="Copy to Clipboard"
+                        title="Copy to Clipboard"
+                        onclick={handleCopyToClipboard}>
+                    </lightning-button>
+                </lightning-button-group>
+            </div>
+        </div>
+
+        <!-- Content Area -->
+        <div class="content-area">
+            <!-- No Variables Message -->
+            <template if:false={hasVariables}>
+                <div class="no-variables slds-align_absolute-center slds-p-around_medium">
+                    <lightning-icon icon-name="utility:variable" alternative-text="No variables" size="small"></lightning-icon>
+                    <p class="slds-m-top_small slds-text-color_weak">No variables found</p>
+                </div>
+            </template>
+
+            <!-- Tree View -->
+            <template if:true={isTreeView}>
+                <template if:true={hasVariables}>
+                    <div class="tree-view">
+                        <template for:each={filteredVariables} for:item="variable">
+                            <c-fdl-variable-tree-node
+                                key={variable.key}
+                                node-data={variable}
+                                search-term={searchTerm}
+                                compact-view={compactView}
+                                max-expand-depth={maxExpandDepth}
+                                onvalueclick={handleVariableClick}>
+                            </c-fdl-variable-tree-node>
+                        </template>
+                    </div>
+                </template>
+            </template>
+
+            <!-- JSON View -->
+            <template if:true={isJsonView}>
+                <template if:true={hasVariables}>
+                    <div class="json-view">
+                        <pre class="json-content">{formattedJsonContent}</pre>
+                    </div>
+                </template>
+            </template>
+        </div>
+
+        <!-- Variable Details Modal -->
+        <template if:true={showVariableModal}>
+            <section role="dialog" tabindex="-1" aria-modal="true" aria-labelledby="variable-modal-heading" class="slds-modal slds-fade-in-open">
+                <div class="slds-modal__container">
+                    <header class="slds-modal__header">
+                        <button class="slds-button slds-button_icon slds-modal__close slds-button_icon-inverse" onclick={closeVariableModal}>
+                            <lightning-icon icon-name="utility:close" alternative-text="close" size="small"></lightning-icon>
+                        </button>
+                        <h2 id="variable-modal-heading" class="slds-modal__title slds-hyphenate">
+                            Variable Details: {selectedVariable.name}
+                        </h2>
+                    </header>
+                    <div class="slds-modal__content slds-p-around_medium">
+                        <template if:true={selectedVariable}>
+                            <div class="variable-details">
+                                <dl class="slds-list_horizontal slds-wrap">
+                                    <dt class="slds-item_label slds-text-color_weak">Name:</dt>
+                                    <dd class="slds-item_detail variable-name">{selectedVariable.name}</dd>
+                                    <dt class="slds-item_label slds-text-color_weak">Type:</dt>
+                                    <dd class="slds-item_detail">{selectedVariable.type}</dd>
+                                    <dt class="slds-item_label slds-text-color_weak">Value:</dt>
+                                    <dd class="slds-item_detail">
+                                        <div class="variable-value">
+                                            <pre>{selectedVariable.formattedValue}</pre>
+                                        </div>
+                                    </dd>
+                                </dl>
+                            </div>
+                        </template>
+                    </div>
+                    <footer class="slds-modal__footer">
+                        <lightning-button
+                            variant="neutral"
+                            label="Close"
+                            onclick={closeVariableModal}>
+                        </lightning-button>
+                        <lightning-button
+                            variant="brand"
+                            label="Copy Value"
+                            onclick={copyVariableValue}>
+                        </lightning-button>
+                    </footer>
+                </div>
+            </section>
+            <div class="slds-backdrop slds-backdrop_open"></div>
+        </template>
+
+        <!-- Copy Success Toast -->
+        <template if:true={showCopySuccess}>
+            <div class="copy-success-toast">
+                <lightning-icon icon-name="utility:success" size="small"></lightning-icon>
+                <span>Copied to clipboard!</span>
+            </div>
+        </template>
+    </div>
+</template>
